@@ -1120,6 +1120,10 @@ typedef struct _RTP_VIDEO_STATS {
 
 void LiGetRTPVideoStats(PRTP_VIDEO_STATS stats);
 
+// Received video UDP payload bytes, including FEC, RTP headers and encryption.
+// Excludes UDP/IP/link headers. Counts from 0 for each stream; safe to call any time.
+uint64_t LiGetReceivedVideoBytes(void);
+
 // Port index flags for use with LiGetPortFromPortFlagIndex() and LiGetProtocolFromPortFlagIndex()
 #define ML_PORT_INDEX_TCP_47984 0
 #define ML_PORT_INDEX_TCP_47989 1

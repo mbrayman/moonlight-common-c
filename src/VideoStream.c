@@ -6,6 +6,9 @@
 #define FIRST_FRAME_PORT 47996
 
 static RTP_VIDEO_QUEUE rtpQueue;
+// Received video UDP payload bytes (see LiGetReceivedVideoBytes). Atomic so
+// stats readers never touch a lock that teardown may have destroyed.
+static atomic_uint_fast64_t receivedVideoBytes;
 
 static SOCKET rtpSocket = INVALID_SOCKET;
 static SOCKET firstFrameSocket = INVALID_SOCKET;
@@ -40,6 +43,7 @@ static bool receivedFullFrame;
 
 // Initialize the video stream
 void initializeVideoStream(void) {
+    atomic_store_explicit(&receivedVideoBytes, 0, memory_order_relaxed);
     initializeVideoDepacketizer(StreamConfig.packetSize);
     RtpvInitializeQueue(&rtpQueue);
     decryptionCtx = PltCreateCryptoContext(0);
@@ -196,6 +200,9 @@ static void VideoReceiveThreadProc(void* context) {
             // Receive timed out; try again
             continue;
         }
+
+        // Count actual UDP payload before decryption or stale-packet rejection.
+        atomic_fetch_add_explicit(&receivedVideoBytes, (uint_fast64_t)err, memory_order_relaxed);
 
         if (!atomic_exchange_explicit(&receivedDataFromPeer, true, memory_order_relaxed)) {
             Limelog("Received first video packet after %d ms\n", waitingForVideoMs);
@@ -475,4 +482,8 @@ int startVideoStream(void* rendererContext, int drFlags) {
 
 void LiGetRTPVideoStats(PRTP_VIDEO_STATS stats) {
     RtpvGetStats(&rtpQueue, stats);
+}
+
+uint64_t LiGetReceivedVideoBytes(void) {
+    return (uint64_t)atomic_load_explicit(&receivedVideoBytes, memory_order_relaxed);
 }
