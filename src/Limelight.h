@@ -716,6 +716,12 @@ int LiSendKeyboardEvent2(short keyCode, char keyAction, char modifiers, char fla
 // This function queues an UTF-8 encoded text to be sent to the remote server.
 int LiSendUtf8TextEvent(const char *text, unsigned int length);
 
+// MurrLight: asks an Apollo-family host (Apollo, Vibepollo) to run the server
+// command at index cmdId of the <ServerCommand> list in its HTTPS serverinfo.
+// Returns LI_ERR_UNSUPPORTED if the host isn't Sunshine-based or the stream
+// isn't connected. Hosts without the extension ignore the packet.
+int LiSendExecServerCmd(uint8_t cmdId);
+
 // Button flags
 #define A_FLAG     0x1000
 #define B_FLAG     0x2000

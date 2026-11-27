@@ -2084,3 +2084,27 @@ bool LiGetHdrMetadata(PSS_HDR_METADATA metadata) {
     *metadata = hdrMetadata;
     return true;
 }
+
+// Apollo protocol extension: execute a host-defined server command.
+// Same wire format as Artemis/Apollo: packet type 0x3000 on the
+// server-control channel with the command index as the first payload byte.
+#define AP_PTYPE_EXEC_SERVER_CMD 0x3000
+
+int LiSendExecServerCmd(uint8_t cmdId) {
+    uint8_t payload[4] = { cmdId, 0, 0, 0 };
+
+    if (!IS_SUNSHINE() || AppVersionQuad[0] < 7 || peer == NULL || stopping) {
+        return LI_ERR_UNSUPPORTED;
+    }
+
+    if (!sendMessageAndForget(AP_PTYPE_EXEC_SERVER_CMD,
+                              sizeof(payload),
+                              payload,
+                              CTRL_CHANNEL_SERVERCTL,
+                              ENET_PACKET_FLAG_RELIABLE,
+                              false)) {
+        return -1;
+    }
+
+    return 0;
+}
