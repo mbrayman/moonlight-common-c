@@ -842,6 +842,27 @@ int LiSendExecServerCmd(uint8_t cmdId);
 // stream isn't connected.
 int LiSendClientCursorMode(bool enable);
 
+// MurrLight: the host's cursor kind while the client draws the cursor (host extension 0x5621).
+// width and height are the cursor image's size in host display pixels (0 if unknown).
+#define LI_CURSOR_ARROW             0  // also any cursor without a closer match
+#define LI_CURSOR_HIDDEN            1
+#define LI_CURSOR_IBEAM             2
+#define LI_CURSOR_IBEAM_VERTICAL    3
+#define LI_CURSOR_RESIZE_LEFT_RIGHT 4
+#define LI_CURSOR_RESIZE_UP_DOWN    5
+#define LI_CURSOR_RESIZE_NW_SE      6
+#define LI_CURSOR_RESIZE_NE_SW      7
+#define LI_CURSOR_CROSSHAIR         8
+#define LI_CURSOR_POINTING_HAND     9
+#define LI_CURSOR_OPEN_HAND         10
+#define LI_CURSOR_CLOSED_HAND       11
+#define LI_CURSOR_NOT_ALLOWED       12
+typedef void (*ConnListenerCursorState)(uint8_t kind, uint16_t width, uint16_t height);
+
+// MurrLight: sets the callback for the host's cursor kind. It's called on the control stream's
+// receive thread, so it must return quickly. Kept across connections; pass NULL to clear.
+void LiSetCursorStateCallback(ConnListenerCursorState callback);
+
 // Button flags
 #define A_FLAG     0x1000
 #define B_FLAG     0x2000

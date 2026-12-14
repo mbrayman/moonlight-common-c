@@ -5,6 +5,12 @@
 // This is a private header, but it just contains some time macros
 #include <enet/time.h>
 
+// MurrLight extension: the host's cursor kind, while the client draws the cursor.
+// Payload: u8 version (1), u8 kind, u16 width, u16 height, u16 reserved (little-endian).
+#define ML_PTYPE_CURSOR_STATE 0x5621
+
+static ConnListenerCursorState CursorStateCallback;
+
 #ifndef MIN
 #define MIN(x, y) ((x) < (y) ? (x) : (y))
 #endif
@@ -1649,6 +1655,15 @@ static void controlReceiveThreadFunc(void* context) {
                         payload + ML_SPEAKER_PCM_HEADER_SIZE, MlSpeakerRead16(payload + 20));
                 }
             }
+            else if (ctlHdr->type == ML_PTYPE_CURSOR_STATE) {
+                const uint8_t* payload = (const uint8_t*)(ctlHdr + 1);
+                ConnListenerCursorState callback = CursorStateCallback;
+                if (packetLength >= (int)sizeof(*ctlHdr) + 6 && payload[0] == 1 && callback) {
+                    callback(payload[1],
+                             (uint16_t)(payload[2] | (payload[3] << 8)),
+                             (uint16_t)(payload[4] | (payload[5] << 8)));
+                }
+            }
             else if (needsAsyncCallback(ctlHdr->type)) {
                 queueAsyncCallback(ctlHdr, packetLength);
             }
@@ -2482,6 +2497,10 @@ int LiSendExecServerCmd(uint8_t cmdId) {
     }
 
     return 0;
+}
+
+void LiSetCursorStateCallback(ConnListenerCursorState callback) {
+    CursorStateCallback = callback;
 }
 
 // MurrLight extension: the client draws the mouse cursor itself (enable) or not.
