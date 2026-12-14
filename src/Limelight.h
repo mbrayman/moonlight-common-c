@@ -836,6 +836,12 @@ int LiSendUtf8TextEvent(const char *text, unsigned int length);
 // isn't connected. Hosts without the extension ignore the packet.
 int LiSendExecServerCmd(uint8_t cmdId);
 
+// MurrLight: tells the host whether the client draws the mouse cursor itself. While enabled, a
+// host that advertises LI_FF_CLIENT_CURSOR leaves the cursor out of the video (if every connected
+// client asks for it). Returns LI_ERR_UNSUPPORTED if the host doesn't advertise the flag or the
+// stream isn't connected.
+int LiSendClientCursorMode(bool enable);
+
 // Button flags
 #define A_FLAG     0x1000
 #define B_FLAG     0x2000
@@ -1238,6 +1244,7 @@ void LiRequestIdrFrame(void);
 // This function returns any extended feature flags supported by the host.
 #define LI_FF_PEN_TOUCH_EVENTS        0x01 // LiSendTouchEvent()/LiSendPenEvent() supported
 #define LI_FF_CONTROLLER_TOUCH_EVENTS 0x02 // LiSendControllerTouchEvent() supported
+#define LI_FF_CLIENT_CURSOR           0x00010000 // MurrLight extension: LiSendClientCursorMode() supported
 uint32_t LiGetHostFeatureFlags(void);
 
 #ifdef __cplusplus

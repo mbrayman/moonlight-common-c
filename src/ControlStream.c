@@ -2483,3 +2483,26 @@ int LiSendExecServerCmd(uint8_t cmdId) {
 
     return 0;
 }
+
+// MurrLight extension: the client draws the mouse cursor itself (enable) or not.
+// Payload: u8 version (1), u8 enable, u16 reserved.
+#define ML_PTYPE_CLIENT_CURSOR_MODE 0x5620
+
+int LiSendClientCursorMode(bool enable) {
+    uint8_t payload[4] = { 1, enable ? 1 : 0, 0, 0 };
+
+    if (!(SunshineFeatureFlags & LI_FF_CLIENT_CURSOR) || peer == NULL || stopping) {
+        return LI_ERR_UNSUPPORTED;
+    }
+
+    if (!sendMessageAndForget(ML_PTYPE_CLIENT_CURSOR_MODE,
+                              sizeof(payload),
+                              payload,
+                              CTRL_CHANNEL_SERVERCTL,
+                              ENET_PACKET_FLAG_RELIABLE,
+                              false)) {
+        return -1;
+    }
+
+    return 0;
+}
